@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.9.1
+
+- Today sensors no longer stay at 0 for up to 10 minutes when the daily request fails (for example while DeyeCloud answers slowly after a restart): until a real record for today arrives, the daily buckets are requested again on every poll.
+
 ## 2.9.0
 
 - Fewer DeyeCloud API calls, to stay within the free tier of 100,000 calls a month. Each poll now makes two calls instead of four:

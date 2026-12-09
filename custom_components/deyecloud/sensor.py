@@ -700,14 +700,22 @@ class DeyeCloudCoordinator(DataUpdateCoordinator):
         return stations
 
     def _daily_refresh_due(self, station_id: str, data: dict) -> bool:
-        """Return True when the daily buckets should be requested again."""
+        """Return True when the daily buckets should be requested again.
+
+        Real records are refreshed every DAILY_REFRESH_INTERVAL. While Today is
+        missing or only the integration's zero placeholder (a failed or slow
+        request, or a new day DeyeCloud has not published yet), it is retried
+        on every poll, as before the interval existed.
+        """
         now = dt_util.now()
         last = self._daily_last_update.get(station_id)
+        today = data["daily"].get(now.date().isoformat())
         return (
             last is None
             or now.date() != last.date()
             or now - last >= DAILY_REFRESH_INTERVAL
-            or now.date().isoformat() not in data["daily"]
+            or today is None
+            or bool(today.get("_deyecloud_placeholder"))
         )
 
     async def _get_monthly_history_cached(self, session, station_id, base_url):
