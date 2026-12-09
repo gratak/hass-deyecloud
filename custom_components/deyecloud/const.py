@@ -16,6 +16,7 @@ CARD_LANGUAGES = {
     "vi": "Tiếng Việt",
     "es": "Español",
     "pl": "Polski",
+    "uk": "Українська",
 }
 
 # Optional. Required for some DeyeCloud installer/business accounts.
@@ -29,6 +30,14 @@ CONF_SCAN_INTERVAL = "scan_interval"
 DEFAULT_SCAN_INTERVAL = 2
 MIN_SCAN_INTERVAL = 1
 MAX_SCAN_INTERVAL = 60
+
+# Station-level aggregates (/station/latest, daily and monthly history) cost
+# several API calls per station on every poll (#40). They can be refreshed less
+# often than the device data, or switched off entirely.
+CONF_STATION_DATA = "station_data"
+CONF_STATION_SCAN_INTERVAL = "station_scan_interval"
+DEFAULT_STATION_DATA = True
+DEFAULT_STATION_SCAN_INTERVAL = 1
 
 # Remote control entities/services (#13). Off by default because they change
 # real inverter and battery settings.

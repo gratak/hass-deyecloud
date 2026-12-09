@@ -1,4 +1,4 @@
-const CARD_VERSION = "2.8.2";
+const CARD_VERSION = "2.10.0";
 const CARD_TAG = "deyecloud-energy-flow-card-v3";
 const LEGACY_CARD_TAG = "deyecloud-energy-flow-card";
 const EDITOR_TAG = "deyecloud-energy-flow-card-v3-editor";
@@ -112,6 +112,7 @@ const STRINGS = {
     editorStation: "Trạm DeyeCloud",
     editorTitle: "Tiêu đề tùy chỉnh",
     editorDaily: "Hiển thị năng lượng hôm nay",
+    editorSolar: "Hiển thị tấm pin mặt trời",
     editorEfficiency: "Hiển thị chỉ số hiệu quả",
     editorAnimation: "Hiệu ứng luồng điện",
     auto: "Tự động",
@@ -210,6 +211,7 @@ const STRINGS = {
     editorStation: "Станция DeyeCloud",
     editorTitle: "Собственный заголовок",
     editorDaily: "Показывать энергию за сегодня",
+    editorSolar: "Показывать солнечные панели",
     editorEfficiency: "Показывать показатели эффективности",
     editorAnimation: "Анимация потоков энергии",
     auto: "Автоматически",
@@ -308,6 +310,7 @@ const STRINGS = {
     editorStation: "Planta DeyeCloud",
     editorTitle: "Título personalizado",
     editorDaily: "Mostrar la energía de hoy",
+    editorSolar: "Mostrar paneles solares",
     editorEfficiency: "Mostrar indicadores de eficiencia",
     editorAnimation: "Animar el flujo de energía",
     auto: "Automático",
@@ -406,6 +409,7 @@ const STRINGS = {
     editorStation: "Stacja DeyeCloud",
     editorTitle: "Niestandardowy tytuł",
     editorDaily: "Pokaż dzisiejszą energię",
+    editorSolar: "Pokaż panele PV",
     editorEfficiency: "Pokaż wskaźniki wydajności",
     editorAnimation: "Animuj przepływ energii",
     auto: "Automatycznie",
@@ -459,6 +463,105 @@ const STRINGS = {
     inverterLabel: "Falownik",
     editorControls: "Pokaż sterowanie falownikiem",
   },
+  uk: {
+    locale: "uk-UA",
+    defaultTitle: "Енергопотік Deye",
+    live: "Наживо",
+    delayed: "Дані із затримкою",
+    unavailable: "Недоступно",
+    updated: "Оновлено",
+    station: "Станція",
+    solar: "Сонячні панелі",
+    inverter: "Інвертор",
+    home: "Будинок",
+    battery: "Батарея",
+    grid: "Мережа",
+    generating: "Генерація",
+    idle: "Очікування",
+    charging: "Заряджання",
+    discharging: "Розряджання",
+    importing: "Імпорт",
+    exporting: "Експорт",
+    balanced: "Баланс",
+    supplying: "Живлення",
+    today: "Енергія за сьогодні",
+    period3d: "Останні 3 дні",
+    period7d: "Останні 7 днів",
+    periodMonth: "Цей місяць",
+    periodAll: "Увесь час",
+    periodMonthShort: "Місяць",
+    periodAllShort: "Усе",
+    periodSince: "з {date}",
+    solarToday: "Сонячна генерація",
+    loadToday: "Споживання",
+    importToday: "З мережі",
+    exportToday: "У мережу",
+    chargeToday: "Заряд батареї",
+    dischargeToday: "Розряд батареї",
+    selfSufficiency: "Автономність зараз",
+    solarUtilization: "Власне використання сонця",
+    powerBalance: "Дисбаланс потужності",
+    dataHint: "Картка автоматично знаходить сенсори DeyeCloud за station_id.",
+    noStation: "Сенсори DeyeCloud не знайдено",
+    noStationHelp:
+      "Перевірте, що інтеграція створила сенсори, і перезапустіть Home Assistant.",
+    editorStation: "Станція DeyeCloud",
+    editorTitle: "Власна назва",
+    editorDaily: "Показувати енергію за сьогодні",
+    editorSolar: "Показувати сонячні панелі",
+    editorEfficiency: "Показувати показники ефективності",
+    editorAnimation: "Анімувати потік енергії",
+    auto: "Автоматично",
+    entityDetails: "Торкніться вузла, щоб відкрити деталі сутності",
+    excellent: "Відмінно",
+    balancedLevel: "Збалансовано",
+    monitoring: "Моніторинг",
+    diagramLabel: "Потік енергії в реальному часі",
+    errorTitle: "Не вдалося показати картку DeyeCloud",
+    errorHelp:
+      "Спробуйте перезавантажити сторінку (Ctrl+F5). Якщо помилка не зникає, оновіть інтеграцію до останньої версії.",
+    unknownError: "Невідома помилка",
+    cardName: "Енергопотік DeyeCloud",
+    cardDescription: "Потоки енергії від сонця, батареї та мережі до навантаження в реальному часі.",
+    controlsTitle: "Керування інвертором",
+    controlsHint: "Експериментально · кожну зміну треба підтвердити",
+    settingsRead: "Налаштування прочитано",
+    notRead: "Ще не прочитано",
+    modes: "Режими",
+    functions: "Функції",
+    limits: "Обмеження",
+    workMode: "Режим роботи",
+    energyPattern: "Пріоритет живлення",
+    modeSellingFirst: "Пріоритет продажу",
+    modeZeroLoad: "Нульовий експорт (навантаження)",
+    modeZeroCt: "Нульовий експорт (CT)",
+    patternBattery: "Пріоритет батареї",
+    patternLoad: "Пріоритет навантаження",
+    gridCharge: "Заряд від мережі",
+    solarSell: "Продаж сонячної енергії",
+    timeOfUse: "Розклад",
+    on: "Увімк.",
+    off: "Вимк.",
+    maxChargeCurrent: "Макс. струм заряду",
+    maxDischargeCurrent: "Макс. струм розряду",
+    gridChargeCurrent: "Струм заряду від мережі",
+    maxSellPower: "Макс. потужність продажу",
+    maxSolarPower: "Макс. сонячна потужність",
+    touSchedule: "Добовий графік заряду",
+    touNow: "Зараз",
+    touTarget: "Цільовий заряд",
+    touOff: "Розклад вимкнено",
+    confirmTitle: "Застосувати до інвертора?",
+    apply: "Застосувати",
+    cancel: "Скасувати",
+    edit: "Змінити",
+    sending: "Надсилання на інвертор…",
+    confirmed: "Інвертор підтвердив",
+    failed: "Інвертор не підтвердив",
+    outOfRange: "Значення має бути від {min} до {max}",
+    inverterLabel: "Інвертор",
+    editorControls: "Показувати керування інвертором",
+  },
   en: {
     locale: "en-US",
     defaultTitle: "Deye Solar Energy Flow",
@@ -504,6 +607,7 @@ const STRINGS = {
     editorStation: "DeyeCloud station",
     editorTitle: "Custom title",
     editorDaily: "Show today's energy",
+    editorSolar: "Show solar array",
     editorEfficiency: "Show efficiency indicators",
     editorAnimation: "Animate power flow",
     auto: "Automatic",
@@ -790,6 +894,55 @@ const INSIGHT_STRINGS = {
     editorCo2: "CO₂ lưới (kg mỗi kWh)",
     editorChart: "Hiện biểu đồ",
     editorPanels: "Hiện tấm pin",
+  },
+  uk: {
+    currency: "₴",
+    hourShort: "год",
+    minShort: "хв",
+    dayShort: "д",
+    legendPv: "PV",
+    legendLoad: "Будинок",
+    legendBattery: "Батарея",
+    legendGrid: "Мережа",
+    legendSoc: "SOC",
+    chartLoading: "Завантаження історії…",
+    chartEmpty: "Для цього періоду ще немає історії",
+    chartError: "Історія недоступна",
+    chartPowerHint: "Батарея: вгору = розряд · Мережа: вгору = імпорт",
+    autarky: "Автономність",
+    selfUse: "Власне споживання",
+    savings: "Економія",
+    co2: "Уникнуто CO₂",
+    specificYield: "Питома генерація",
+    batteryForecast: "Прогноз батареї",
+    fullIn: "Повна через {d}",
+    fullAt: "близько {time}",
+    lastsFor: "Вистачить на {d}",
+    lastsUntil: "до близько {time} (до {soc}%)",
+    batteryHolding: "Стабільно",
+    storedOf: "{kwh} з {cap}",
+    inverterDetails: "Деталі інвертора",
+    pvStrings: "Рядки PV",
+    stringN: "Рядок {n}",
+    temperatures: "Температури",
+    batteryDetails: "Батарея",
+    gridDetails: "Мережа",
+    noDetails: "Інвертор не передає відповідних вимірювань.",
+    close: "Закрити",
+    panelsTitle: "Панелі",
+    panelsHint: "Генерація оптимізаторів сьогодні",
+    panelAvg: "У середньому {kwh} на панель",
+    panelWeak: "Найслабша: {name}, {pct}% медіани",
+    panelsEven: "Усі панелі в межах 15% медіани",
+    editorBatteryCapacity: "Ємність батареї (кВт·год)",
+    editorBatteryMinSoc: "Резерв батареї (%)",
+    editorPvCapacity: "Потужність PV (кВтп)",
+    editorPriceImport: "Ціна купівлі за кВт·год",
+    editorPriceExport: "Ціна продажу за кВт·год",
+    editorCurrency: "Валюта",
+    editorCo2: "CO₂ мережі (кг на кВт·год)",
+    editorChart: "Показувати графік",
+    editorPanels: "Показувати панелі",
   },
 };
 for (const language of Object.keys(STRINGS)) {
@@ -1082,6 +1235,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
   static getStubConfig() {
     return {
       show_daily: true,
+      show_solar: true,
       show_efficiency: true,
       animation: true,
     };
@@ -1103,6 +1257,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
 
     this._config = {
       show_daily: true,
+      show_solar: true,
       show_efficiency: true,
       animation: true,
       ...normalized,
@@ -1130,7 +1285,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
   getGridOptions() {
     return {
       columns: 12,
-      rows: this._config.show_daily === false ? 6 : 8,
+      rows: (this._config.show_daily === false ? 6 : 8) - (this._config.show_solar === false ? 2 : 0),
       min_columns: 6,
       min_rows: 5,
     };
@@ -1173,6 +1328,21 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
     return this._allDeyeStates().filter(
       ([, stateObj]) => String(stateObj.attributes.station_id) === String(stationId)
     );
+  }
+
+  // Signed net grid power: the station value, else the sum of the inverters'
+  // "TotalGridPower" device sensors (issue #43).
+  _gridNetPower(entities, stationId) {
+    const station = stateNumber(entities.gridNet?.stateObj);
+    if (station !== null) return station;
+    let total = null;
+    for (const [, stateObj] of this._statesForStation(stationId)) {
+      const attrs = stateObj.attributes || {};
+      if (attrs.sensor_type !== "device" || String(attrs.device_key || "").toLowerCase() !== "totalgridpower") continue;
+      const value = stateNumber(stateObj);
+      if (value !== null) total = (total ?? 0) + value;
+    }
+    return total;
   }
 
   _findEntity(metricName, stationId) {
@@ -1379,6 +1549,16 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
       batteryDischargeToday: stateNumber(entities.batteryDischargeToday?.stateObj),
     };
 
+    // Some inverters (e.g. three-phase hybrids) report no separate grid import
+    // and export power, only one signed total. Positive = buying from the grid.
+    if (stateNumber(entities.gridImport?.stateObj) === null && stateNumber(entities.gridExport?.stateObj) === null) {
+      const net = this._gridNetPower(entities, stationId);
+      if (net !== null) {
+        if (net > 0) values.gridImport = net;
+        else values.gridExport = -net;
+      }
+    }
+
     // Some stations leave chargePower/dischargePower empty or 0 and only
     // report the signed batteryPower (negative = charging, positive =
     // discharging). Derive the direction from it in that case.
@@ -1530,6 +1710,9 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
 
 
     const controlsHtml = this._controlsSection(stationId, t, locale);
+    // Without solar the diagram has two rows: battery / inverter / grid, then
+    // home. The flow lines follow the nodes wherever the layout puts them.
+    const showSolar = this._config.show_solar !== false;
     this.shadowRoot.innerHTML = `
       ${this._styles()}
       <ha-card class="energy-card ${animationClass}">
@@ -1550,28 +1733,28 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
 
         <div class="card-body ${controlsHtml ? "has-controls" : ""}">
         <div class="main-col">
-        <section class="diagram-stage" aria-label="${escapeHtml(t.diagramLabel)}">
+        <section class="diagram-stage ${showSolar ? "" : "no-solar"}" aria-label="${escapeHtml(t.diagramLabel)}">
           <div class="ambient ambient-one"></div>
           <div class="ambient ambient-two"></div>
           <svg class="flow-svg" aria-hidden="true">
-            <path class="flow-base" data-link="solar" />
+            ${showSolar ? '<path class="flow-base" data-link="solar" />' : ""}
             <path class="flow-base" data-link="battery" />
             <path class="flow-base" data-link="grid" />
             <path class="flow-base" data-link="load" />
 
-            ${solarActive ? '<path class="flow-line solar-flow" data-link="solar" />' : ""}
+            ${showSolar && solarActive ? '<path class="flow-line solar-flow" data-link="solar" />' : ""}
             ${batteryChargeActive || batteryDischargeActive ? `<path class="flow-line battery-flow ${batteryChargeActive ? "reverse" : ""}" data-link="battery" />` : ""}
             ${gridImportActive || gridExportActive ? `<path class="flow-line grid-flow ${gridImportActive ? "reverse" : ""}" data-link="grid" />` : ""}
             ${loadActive ? '<path class="flow-line load-flow" data-link="load" />' : ""}
           </svg>
 
-          ${solarActive ? `<span class="flow-label solar-label" data-link="solar">${escapeHtml(formatPower(values.solar, locale))}</span>` : ""}
+          ${showSolar && solarActive ? `<span class="flow-label solar-label" data-link="solar">${escapeHtml(formatPower(values.solar, locale))}</span>` : ""}
           ${(batteryChargeActive || batteryDischargeActive) ? `<span class="flow-label battery-label" data-link="battery">${escapeHtml(formatPower(batteryDisplayPower, locale))}</span>` : ""}
           ${(gridImportActive || gridExportActive) ? `<span class="flow-label grid-label" data-link="grid">${escapeHtml(formatPower(gridDisplayPower, locale))}</span>` : ""}
           ${loadActive ? `<span class="flow-label load-label" data-link="load">${escapeHtml(formatPower(values.load, locale))}</span>` : ""}
 
           <div class="diagram-grid">
-            <div class="node-slot solar-slot">
+            ${showSolar ? `<div class="node-slot solar-slot">
               ${node({
                 className: `solar-node ${solarActive ? "active" : ""}`,
                 title: t.solar,
@@ -1580,7 +1763,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
                 icon: iconSolar(),
                 entityId: entities.solar?.entityId,
               })}
-            </div>
+            </div>` : ""}
             <div class="node-slot battery-slot">
               ${node({
                 className: `battery-node ${batteryChargeActive || batteryDischargeActive ? "active" : ""}`,
@@ -3029,6 +3212,14 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         .grid-slot { grid-column: 3; grid-row: 2; justify-content: flex-end; }
         .home-slot { grid-column: 2; grid-row: 3; }
 
+        .diagram-stage.no-solar { aspect-ratio: 5 / 2; min-height: 260px; max-height: 340px; }
+        .no-solar .ambient-one { display: none; }
+        .no-solar .diagram-grid { grid-template-rows: minmax(110px, 1fr) minmax(90px, 1fr); }
+        .no-solar .battery-slot, .no-solar .inverter-slot, .no-solar .grid-slot { grid-row: 1; }
+        .no-solar .home-slot { grid-row: 2; }
+        .no-solar .battery-label, .no-solar .grid-label { top: 25%; }
+        .no-solar .load-label { top: 56%; }
+
         .flow-node {
           position: relative;
           z-index: 3;
@@ -3227,6 +3418,11 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
           background: linear-gradient(90deg, color-mix(in srgb, var(--deye-load) 72%, white), var(--deye-load));
         }
 
+        /* Same bottom spacing as the daily section when the diagram or efficiency
+           strip is the last block (daily energy and/or efficiency hidden). */
+        .main-col > .diagram-stage:last-child,
+        .main-col > .performance-section:last-child { margin-bottom: 18px; }
+
         .daily-section {
           margin: 14px 16px 18px;
           padding: 16px;
@@ -3361,6 +3557,7 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
         }
         @container (max-width: 520px) {
           .diagram-stage { aspect-ratio: 1 / 1.02; min-height: 370px; }
+          .diagram-stage.no-solar { aspect-ratio: 3 / 2; min-height: 250px; }
           .diagram-grid {
             grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr);
             gap: 10px 18px;
@@ -3635,6 +3832,8 @@ class DeyeCloudEnergyFlowCard extends HTMLElement {
           .updated-at { display: none; }
           .brand-mark { width: 42px; height: 42px; }
           .diagram-stage { width: calc(100% - 16px); margin-inline: 8px; min-height: 360px; aspect-ratio: 1 / 1; }
+          .diagram-stage.no-solar { min-height: 240px; aspect-ratio: 3 / 2; }
+          .no-solar .diagram-grid { grid-template-rows: auto auto; }
           .diagram-grid {
             inset: 14px 10px;
             grid-template-columns: 1fr 1fr 1fr;
@@ -4225,6 +4424,7 @@ class DeyeCloudEnergyFlowCardEditor extends HTMLElement {
           <input id="title" type="text" value="${escapeHtml(this._config.title || "")}" placeholder="${escapeHtml(t.defaultTitle)}" />
         </label>
         ${this._switch("show_daily", t.editorDaily, this._config.show_daily !== false)}
+        ${this._switch("show_solar", t.editorSolar, this._config.show_solar !== false)}
         ${this._switch("show_efficiency", t.editorEfficiency, this._config.show_efficiency !== false)}
         ${this._switch("animation", t.editorAnimation, this._config.animation !== false)}
         ${this._switch("show_controls", t.editorControls, this._config.show_controls !== false)}
@@ -4380,3 +4580,30 @@ console.info(
   "color: white; background: #1c9b70; font-weight: 700; padding: 3px 6px; border-radius: 4px 0 0 4px;",
   "color: #1c9b70; background: #e8f7f2; font-weight: 700; padding: 3px 6px; border-radius: 0 4px 4px 0;"
 );
+
+// Issue #42: Home Assistant loads this module in parallel with its own app
+// bundle. On browsers without native scoped registries (Firefox, some
+// WebViews) the frontend then replaces window.customElements with a polyfill
+// registry, and elements defined before that are lost ("Custom element
+// doesn't exist"). Watch for that during startup and evaluate the module once
+// more, so the card registers in the registry the frontend actually uses.
+try {
+  const moduleUrl = new URL(import.meta.url);
+  if (!moduleUrl.searchParams.has("reregister")) {
+    let checks = 0;
+    const timer = setInterval(() => {
+      checks += 1;
+      if (!window.customElements.get(CARD_TAG)) {
+        clearInterval(timer);
+        moduleUrl.searchParams.set("reregister", "1");
+        import(moduleUrl.href).catch((error) =>
+          console.error("DeyeCloud card re-registration failed", error)
+        );
+      } else if (checks >= 120) {
+        clearInterval(timer);
+      }
+    }, 250);
+  }
+} catch (error) {
+  console.warn("DeyeCloud card registry watcher not started", error);
+}

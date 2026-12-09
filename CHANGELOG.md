@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.10.0
+
+Brings in the changes made in the original repository (heavenknows1978/hass-deyecloud, its releases 2.7.0 to 2.7.2) since this fork split off at 2.6.1. Their version numbers overlap with this fork's, so they are listed here.
+
+- Fewer API calls (issue #40), on top of this fork's 2.9.x changes:
+  - New option **Station totals update interval** (minutes): station power flow and today/month energy can be refreshed less often than the device data. Default 1, which means on every poll.
+  - New option **Poll station totals**: turn it off to skip `/station/latest` and the daily/monthly history entirely and only poll devices. Station-level sensors are then not created.
+  - Station updates run at most two at a time to avoid HTTP 429 bursts with many stations.
+- Device sensors: the `collection_time` and `device_state` attributes are refreshed on every poll instead of staying at the value from startup (issue #38).
+- Station **Today** sensors no longer drop to 0 on the last day of the month for a station created during that month (issue #30).
+- Three-phase hybrids (e.g. SUN-10K-SG04LP3-EU): `deyecloud.read_settings` decodes the inverter settings and the six time-of-use slots, so the **Time of use** switch, grid charge and limits show real values and the card draws the 24-hour TOU timeline (issue #31). Single-phase hybrids also get `grid_charge` per slot (issue #41).
+- Energy Flow card:
+  - New `show_solar` option to hide the solar node on installations without PV (#34). The flow lines follow the two-row layout.
+  - Inverters that report no separate grid import/export power show the grid flow from the net value: the station Grid Net Power, or else the inverters' `TotalGridPower` sensors (issue #43).
+  - Fixes "Custom element doesn't exist" in Firefox and intermittently in other browsers, where Home Assistant replaced the custom element registry after the card had registered (issue #42).
+- Ukrainian translation for the setup/options forms and the Energy Flow card (`uk`, #33), with this fork's period tabs, chart, summary and panel texts added. Polish texts for the new options.
+
 ## 2.9.1
 
 - Today sensors no longer stay at 0 for up to 10 minutes when the daily request fails (for example while DeyeCloud answers slowly after a restart): until a real record for today arrives, the daily buckets are requested again on every poll.

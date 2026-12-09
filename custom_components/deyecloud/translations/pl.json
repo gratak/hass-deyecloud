@@ -14,6 +14,8 @@
           "company_id": "ID firmy (opcjonalnie)",
           "card_language": "Język karty",
           "scan_interval": "Interwał aktualizacji (minuty)",
+          "station_data": "Pobieraj dane instalacji (energia dziś/miesiąc, przepływ mocy)",
+          "station_scan_interval": "Interwał aktualizacji danych instalacji (minuty)",
           "enable_control": "Włącz zdalne sterowanie (zmienia rzeczywiste ustawienia falownika)"
         }
       }
@@ -38,6 +40,8 @@
           "company_id": "ID firmy (opcjonalnie)",
           "card_language": "Język karty",
           "scan_interval": "Interwał aktualizacji (minuty)",
+          "station_data": "Pobieraj dane instalacji (energia dziś/miesiąc, przepływ mocy)",
+          "station_scan_interval": "Interwał aktualizacji danych instalacji (minuty)",
           "enable_control": "Włącz zdalne sterowanie (zmienia rzeczywiste ustawienia falownika)"
         }
       }

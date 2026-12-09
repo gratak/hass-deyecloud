@@ -22,7 +22,7 @@ A custom integration to connect your Home Assistant with your Deye solar inverte
 - 🖼️ Animated realtime PV → inverter → load / battery / grid diagram
 - 🔎 Automatic entity discovery by `station_id`, with multi-station selector
 - 🔆 Per-panel optimizer production (today and this month) and average power for stations with Deye optimizers
-- 🌗 Responsive light/dark design with English, Vietnamese, Russian, Spanish and Polish labels
+- 🌗 Responsive light/dark design with English, Vietnamese, Russian, Spanish, Polish and Ukrainian labels
 
 ---
 
@@ -149,6 +149,8 @@ Depending on your region:
 | Start Month | First month to fetch history from (e.g. `2024-01`) |
 | Company ID  | Optional. Required for some installer/business accounts |
 | Update interval | Polling interval in minutes (1–60, default 2). Each poll makes two DeyeCloud API calls, plus about 300 a day for daily, monthly and device data: roughly 3,200 calls a day at 1 minute, 1,750 at 2 minutes and 1,250 at 3 minutes. DeyeCloud's free tier allows 100,000 calls a month, so 1 minute exceeds it. Can be changed later under **Configure** without re-entering credentials. |
+| Poll station totals | On by default. Turn off to skip the station-level calls (`/station/latest`, daily/monthly history) and poll only devices; this cuts API usage a lot with several stations, but station totals and power-flow sensors are not created. |
+| Station totals update interval | Minutes between station-total refreshes (1–60, default 1), independent of the device update interval. Station data is fetched at most once per poll, so a value below the update interval has no effect. |
 | Enable remote control | Off by default. Adds inverter control entities and services (see below). |
 
 ---
