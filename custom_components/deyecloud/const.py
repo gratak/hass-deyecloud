@@ -26,7 +26,7 @@ CONF_COMPANY_ID = "company_id"
 # Polling interval in minutes. DeyeCloud announced OpenAPI quotas/rate limits,
 # so users need to be able to back off without patching the source (#29).
 CONF_SCAN_INTERVAL = "scan_interval"
-DEFAULT_SCAN_INTERVAL = 1
+DEFAULT_SCAN_INTERVAL = 2
 MIN_SCAN_INTERVAL = 1
 MAX_SCAN_INTERVAL = 60
 

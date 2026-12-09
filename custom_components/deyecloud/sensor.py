@@ -57,6 +57,13 @@ CURRENT_MONTH_REFRESH_INTERVAL = timedelta(minutes=15)
 # Entities are created once at setup, so the station device list only needs
 # an occasional refresh instead of one extra API call per poll (issue #29).
 DEVICE_LIST_REFRESH_INTERVAL = timedelta(hours=1)
+# DeyeCloud's free tier allows 100,000 API calls a month. The station list
+# hardly ever changes, so it is cached like the device list instead of being
+# requested on every poll.
+STATION_LIST_REFRESH_INTERVAL = timedelta(hours=1)
+# Today/Yesterday/Day Before energy totals move slowly; refreshing them on
+# every poll doubled the calls per cycle. A new day always refreshes at once.
+DAILY_REFRESH_INTERVAL = timedelta(minutes=10)
 HISTORY_START_MONTH = "2024-01"
 # Optimizers only expose a daily Production bucket (one /device/history call
 # per optimizer), so poll them far less often than the live station data.
@@ -607,6 +614,9 @@ class DeyeCloudCoordinator(DataUpdateCoordinator):
         self._measure_points_cache: dict[str, list[str]] = {}
         self._optimizer_last_update: dict[str, datetime] = {}
         self._week_cache: dict[str, dict] = {}
+        self._station_list_cache: list[dict] = []
+        self._station_list_last_update: datetime | None = None
+        self._daily_last_update: dict[str, datetime] = {}
 
     @property
     def base_url(self) -> str:
@@ -645,9 +655,11 @@ class DeyeCloudCoordinator(DataUpdateCoordinator):
             raise UpdateFailed(f"Token refresh failed: {exc}") from exc
 
         try:
-            stations = await _async_station_list(self.session, self.token, base_url)
+            stations = await self._async_stations(base_url)
             if not stations:
                 raise UpdateFailed("No stations found")
+        except UpdateFailed:
+            raise
         except Exception as exc:
             raise UpdateFailed(f"Error fetching stations: {exc}") from exc
 
@@ -668,6 +680,35 @@ class DeyeCloudCoordinator(DataUpdateCoordinator):
                 station_data[station_id] = data
 
         return station_data
+
+    async def _async_stations(self, base_url) -> list[dict]:
+        """Return the station list, refreshing it only occasionally."""
+        now = dt_util.now()
+        last = self._station_list_last_update
+        if self._station_list_cache and last and now - last < STATION_LIST_REFRESH_INTERVAL:
+            return self._station_list_cache
+        try:
+            stations = await _async_station_list(self.session, self.token, base_url)
+        except Exception:
+            if self._station_list_cache:
+                _LOGGER.debug("Station list refresh failed, keeping the cached list", exc_info=True)
+                return self._station_list_cache
+            raise
+        if stations:
+            self._station_list_cache = stations
+            self._station_list_last_update = now
+        return stations
+
+    def _daily_refresh_due(self, station_id: str, data: dict) -> bool:
+        """Return True when the daily buckets should be requested again."""
+        now = dt_util.now()
+        last = self._daily_last_update.get(station_id)
+        return (
+            last is None
+            or now.date() != last.date()
+            or now - last >= DAILY_REFRESH_INTERVAL
+            or now.date().isoformat() not in data["daily"]
+        )
 
     async def _get_monthly_history_cached(self, session, station_id, base_url):
         """Return monthly history, refreshing cache only periodically."""
@@ -859,196 +900,198 @@ class DeyeCloudCoordinator(DataUpdateCoordinator):
                 current_month_record[key] = 0.0
             data["history"] = [*data["history"], current_month_record]
 
-        # Fetch daily data.
-        #
-        # DeyeCloud behaves inconsistently here:
-        # - Today often needs endAt = next day to expose the in-progress bucket.
-        # - Some accounts/API regions do not return older daily buckets reliably
-        #   when each day is requested as an isolated one-day range. In v2.0.1
-        #   this made all "Day Before Yesterday" sensors Unknown on first
-        #   refresh because there was no previous coordinator cache to preserve.
-        #
-        # Therefore fetch a small rolling window first, then use per-day requests
-        # only as a fallback. Strict date matching is still kept so stale
-        # yesterday data is never mapped into Today.
-        try:
-            today_date = dt_util.now().date()
-            days = [
-                today_date - timedelta(days=2),
-                today_date - timedelta(days=1),
-                today_date,
-            ]
-            # Any range whose endAt falls in a month that has not started yet
-            # comes back empty, so on the last day of the month the usual
-            # endAt = tomorrow requests return nothing at all (issue #25).
-            is_month_end = (today_date + timedelta(days=1)).month != today_date.month
-
-            range_daily_items = []
+        if self._daily_refresh_due(station_id, data):
+            self._daily_last_update[station_id] = dt_util.now()
+            # Fetch daily data.
+            #
+            # DeyeCloud behaves inconsistently here:
+            # - Today often needs endAt = next day to expose the in-progress bucket.
+            # - Some accounts/API regions do not return older daily buckets reliably
+            #   when each day is requested as an isolated one-day range. In v2.0.1
+            #   this made all "Day Before Yesterday" sensors Unknown on first
+            #   refresh because there was no previous coordinator cache to preserve.
+            #
+            # Therefore fetch a small rolling window first, then use per-day requests
+            # only as a fallback. Strict date matching is still kept so stale
+            # yesterday data is never mapped into Today.
             try:
-                range_daily_items = await _async_daily_history(
-                    session,
-                    self.token,
-                    station_id,
-                    base_url,
-                    days[0].isoformat(),
-                    (today_date if is_month_end else today_date + timedelta(days=1)).isoformat(),
-                )
-            except Exception as exc:
-                _LOGGER.debug(
-                    "Daily history rolling-window request failed for station %s: %s",
-                    station_id,
-                    exc,
-                )
+                today_date = dt_util.now().date()
+                days = [
+                    today_date - timedelta(days=2),
+                    today_date - timedelta(days=1),
+                    today_date,
+                ]
+                # Any range whose endAt falls in a month that has not started yet
+                # comes back empty, so on the last day of the month the usual
+                # endAt = tomorrow requests return nothing at all (issue #25).
+                is_month_end = (today_date + timedelta(days=1)).month != today_date.month
 
-            # If the rolling window returned exactly one undated record per
-            # requested day, map them positionally (the API documents day-by-day
-            # interval records from startAt to endAt-excluded, in order). This
-            # keeps Yesterday / Day Before working on accounts whose responses
-            # carry no per-record date information at all (issue #15).
-            range_positional: dict[str, dict] = {}
-            if len(range_daily_items) == len(days) and all(
-                _record_date(item) is None for item in range_daily_items
-            ):
-                range_positional = {
-                    d.isoformat(): item
-                    for d, item in zip(days, range_daily_items)
-                }
+                range_daily_items = []
+                try:
+                    range_daily_items = await _async_daily_history(
+                        session,
+                        self.token,
+                        station_id,
+                        base_url,
+                        days[0].isoformat(),
+                        (today_date if is_month_end else today_date + timedelta(days=1)).isoformat(),
+                    )
+                except Exception as exc:
+                    _LOGGER.debug(
+                        "Daily history rolling-window request failed for station %s: %s",
+                        station_id,
+                        exc,
+                    )
 
-            for d in days:
-                day = d.isoformat()
-                next_day = d + timedelta(days=1)
-                next_day_str = next_day.isoformat()
+                # If the rolling window returned exactly one undated record per
+                # requested day, map them positionally (the API documents day-by-day
+                # interval records from startAt to endAt-excluded, in order). This
+                # keeps Yesterday / Day Before working on accounts whose responses
+                # carry no per-record date information at all (issue #15).
+                range_positional: dict[str, dict] = {}
+                if len(range_daily_items) == len(days) and all(
+                    _record_date(item) is None for item in range_daily_items
+                ):
+                    range_positional = {
+                        d.isoformat(): item
+                        for d, item in zip(days, range_daily_items)
+                    }
 
-                now = dt_util.now()
-                in_midnight_guard = d == today_date and _is_midnight_guard_window(now)
+                for d in days:
+                    day = d.isoformat()
+                    next_day = d + timedelta(days=1)
+                    next_day_str = next_day.isoformat()
 
-                matched_item = _select_daily_record(
-                    range_daily_items,
-                    day,
-                    allow_undated_fallback=False,
-                )
+                    now = dt_util.now()
+                    in_midnight_guard = d == today_date and _is_midnight_guard_window(now)
 
-                # Positional fallback from the rolling window. Never trust it
-                # for Today during the post-midnight guard window, where the
-                # cloud is known to serve stale previous-day buckets.
-                if matched_item is None and not in_midnight_guard:
-                    matched_item = range_positional.get(day)
+                    matched_item = _select_daily_record(
+                        range_daily_items,
+                        day,
+                        allow_undated_fallback=False,
+                    )
 
-                if matched_item is None and d == today_date and is_month_end:
-                    # No daily request can return the in-progress last day of
-                    # a month; derive it from the monthly bucket instead.
-                    try:
-                        matched_item = await self._async_month_end_today(
-                            session,
-                            station_id,
-                            base_url,
-                            today_date,
-                            data["daily"].get(day),
-                        )
-                    except Exception as exc:
-                        _LOGGER.debug(
-                            "Month-end Today derivation failed for station %s: %s",
-                            station_id,
-                            exc,
-                        )
-                    if matched_item is None:
-                        if day not in data["daily"]:
-                            data["daily"][day] = _empty_daily_record(day)
-                        continue
-                    # The derivation refreshed the current-month bucket; keep
-                    # the monthly sensors consistent with the new Today.
-                    data["history"] = self._history_cache.get(station_id, data["history"])
+                    # Positional fallback from the rolling window. Never trust it
+                    # for Today during the post-midnight guard window, where the
+                    # cloud is known to serve stale previous-day buckets.
+                    if matched_item is None and not in_midnight_guard:
+                        matched_item = range_positional.get(day)
 
-                daily_items = []
-                if matched_item is None:
-                    # Fallback request: this is the format that returns Today
-                    # data on normal days and also covers accounts where the
-                    # rolling-window endpoint is sparse.
-                    try:
-                        daily_items = await _async_daily_history(
-                            session, self.token, station_id, base_url, day, next_day_str
-                        )
-                    except Exception as exc:
-                        _LOGGER.debug(
-                            "Daily history primary request failed for station %s day %s: %s",
-                            station_id,
-                            day,
-                            exc,
-                        )
-
-                    # Same-day fallback for month-end or API edge cases.
-                    if not daily_items:
+                    if matched_item is None and d == today_date and is_month_end:
+                        # No daily request can return the in-progress last day of
+                        # a month; derive it from the monthly bucket instead.
                         try:
-                            daily_items = await _async_daily_history(
-                                session, self.token, station_id, base_url, day, day
+                            matched_item = await self._async_month_end_today(
+                                session,
+                                station_id,
+                                base_url,
+                                today_date,
+                                data["daily"].get(day),
                             )
                         except Exception as exc:
                             _LOGGER.debug(
-                                "Daily history fallback request failed for station %s day %s: %s",
+                                "Month-end Today derivation failed for station %s: %s",
+                                station_id,
+                                exc,
+                            )
+                        if matched_item is None:
+                            if day not in data["daily"]:
+                                data["daily"][day] = _empty_daily_record(day)
+                            continue
+                        # The derivation refreshed the current-month bucket; keep
+                        # the monthly sensors consistent with the new Today.
+                        data["history"] = self._history_cache.get(station_id, data["history"])
+
+                    daily_items = []
+                    if matched_item is None:
+                        # Fallback request: this is the format that returns Today
+                        # data on normal days and also covers accounts where the
+                        # rolling-window endpoint is sparse.
+                        try:
+                            daily_items = await _async_daily_history(
+                                session, self.token, station_id, base_url, day, next_day_str
+                            )
+                        except Exception as exc:
+                            _LOGGER.debug(
+                                "Daily history primary request failed for station %s day %s: %s",
                                 station_id,
                                 day,
                                 exc,
                             )
 
-                    if not daily_items:
-                        if d == today_date and day not in data["daily"]:
-                            # At midnight DeyeCloud may not have a valid record
-                            # for the new day yet. Today should start from 0,
-                            # not from yesterday's final value and not as
-                            # Unknown. If a same-date cached record already
-                            # exists, keep it: resetting Today to 0 during a
-                            # transient midday API outage would make
-                            # total_increasing statistics double-count the
-                            # recovery jump.
-                            data["daily"][day] = _empty_daily_record(day)
-                        # Otherwise keep same-date cached value if available.
-                        continue
+                        # Same-day fallback for month-end or API edge cases.
+                        if not daily_items:
+                            try:
+                                daily_items = await _async_daily_history(
+                                    session, self.token, station_id, base_url, day, day
+                                )
+                            except Exception as exc:
+                                _LOGGER.debug(
+                                    "Daily history fallback request failed for station %s day %s: %s",
+                                    station_id,
+                                    day,
+                                    exc,
+                                )
 
-                    matched_item = _select_daily_record(
-                        daily_items,
-                        day,
-                        allow_undated_fallback=not in_midnight_guard,
-                    )
+                        if not daily_items:
+                            if d == today_date and day not in data["daily"]:
+                                # At midnight DeyeCloud may not have a valid record
+                                # for the new day yet. Today should start from 0,
+                                # not from yesterday's final value and not as
+                                # Unknown. If a same-date cached record already
+                                # exists, keep it: resetting Today to 0 during a
+                                # transient midday API outage would make
+                                # total_increasing statistics double-count the
+                                # recovery jump.
+                                data["daily"][day] = _empty_daily_record(day)
+                            # Otherwise keep same-date cached value if available.
+                            continue
 
-                if (
-                    matched_item is not None
-                    and d == today_date
-                    and not matched_item.get("_deyecloud_derived")
-                ):
-                    yesterday_key = (today_date - timedelta(days=1)).isoformat()
-                    yesterday_record = data["daily"].get(yesterday_key)
-                    cached_today = data["daily"].get(day)
-                    if _should_reject_stale_today(
-                        matched_item,
-                        yesterday_record,
-                        cached_today,
-                        in_midnight_guard=in_midnight_guard,
-                    ):
-                        _LOGGER.debug(
-                            "Ignoring stale DeyeCloud daily record for station %s day %s",
-                            station_id,
+                        matched_item = _select_daily_record(
+                            daily_items,
                             day,
+                            allow_undated_fallback=not in_midnight_guard,
                         )
-                        matched_item = _empty_daily_record(day)
 
-                if matched_item is not None:
-                    data["daily"][day] = matched_item
-                elif d == today_date and day not in data["daily"]:
-                    # API returned only older/foreign/undated records. Do not map
-                    # them into Today, otherwise HA can record yesterday's total
-                    # into the new Energy Dashboard day. Keep an existing
-                    # same-date cached record instead of resetting to 0.
-                    data["daily"][day] = _empty_daily_record(day)
-                # Else keep same-date cached value if available.
+                    if (
+                        matched_item is not None
+                        and d == today_date
+                        and not matched_item.get("_deyecloud_derived")
+                    ):
+                        yesterday_key = (today_date - timedelta(days=1)).isoformat()
+                        yesterday_record = data["daily"].get(yesterday_key)
+                        cached_today = data["daily"].get(day)
+                        if _should_reject_stale_today(
+                            matched_item,
+                            yesterday_record,
+                            cached_today,
+                            in_midnight_guard=in_midnight_guard,
+                        ):
+                            _LOGGER.debug(
+                                "Ignoring stale DeyeCloud daily record for station %s day %s",
+                                station_id,
+                                day,
+                            )
+                            matched_item = _empty_daily_record(day)
 
-            # Drop cached days no longer exposed by any sensor so the
-            # per-station cache does not grow forever.
-            keep_days = {d.isoformat() for d in days}
-            data["daily"] = {
-                key: value for key, value in data["daily"].items() if key in keep_days
-            }
-        except Exception as exc:
-            _LOGGER.error("Error updating daily history for station %s: %s", station_id, exc)
+                    if matched_item is not None:
+                        data["daily"][day] = matched_item
+                    elif d == today_date and day not in data["daily"]:
+                        # API returned only older/foreign/undated records. Do not map
+                        # them into Today, otherwise HA can record yesterday's total
+                        # into the new Energy Dashboard day. Keep an existing
+                        # same-date cached record instead of resetting to 0.
+                        data["daily"][day] = _empty_daily_record(day)
+                    # Else keep same-date cached value if available.
+
+                # Drop cached days no longer exposed by any sensor so the
+                # per-station cache does not grow forever.
+                keep_days = {d.isoformat() for d in days}
+                data["daily"] = {
+                    key: value for key, value in data["daily"].items() if key in keep_days
+                }
+            except Exception as exc:
+                _LOGGER.error("Error updating daily history for station %s: %s", station_id, exc)
 
         data["week"] = await self._get_closed_week_days(
             session, station_id, base_url, dt_util.now().date()

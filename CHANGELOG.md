@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.0
+
+- Fewer DeyeCloud API calls, to stay within the free tier of 100,000 calls a month. Each poll now makes two calls instead of four:
+  - The station list is cached for an hour instead of being requested on every poll.
+  - The daily energy buckets (Today, Yesterday, Day Before) are refreshed every 10 minutes, and at once when a new day starts, instead of on every poll.
+- The default update interval for new installs is 2 minutes (was 1). At 2 minutes the integration makes about 1,750 calls a day (about 54,000 a month); at 1 minute about 3,200 a day, which is over the free tier. DeyeCloud data itself changes about every 2 minutes.
+
 ## 2.8.2
 
 - When the browser loads two copies of the Energy Flow card (the one the integration adds and a dashboard resource, one of them an older cached version), the newer copy now takes over the card that was registered first instead of being ignored. Cards already on screen switch to the new code on their next update. The card picker lists the card once.

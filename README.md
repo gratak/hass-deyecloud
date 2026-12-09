@@ -148,7 +148,7 @@ Depending on your region:
 | Base URL    | Based on your region |
 | Start Month | First month to fetch history from (e.g. `2024-01`) |
 | Company ID  | Optional. Required for some installer/business accounts |
-| Update interval | Polling interval in minutes (1–60, default 1). Raise it if DeyeCloud API quotas are reached. Can be changed later under **Configure** without re-entering credentials. |
+| Update interval | Polling interval in minutes (1–60, default 2). Each poll makes two DeyeCloud API calls, plus about 300 a day for daily, monthly and device data: roughly 3,200 calls a day at 1 minute, 1,750 at 2 minutes and 1,250 at 3 minutes. DeyeCloud's free tier allows 100,000 calls a month, so 1 minute exceeds it. Can be changed later under **Configure** without re-entering credentials. |
 | Enable remote control | Off by default. Adds inverter control entities and services (see below). |
 
 ---
